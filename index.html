@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galactic Library — Star Wars Reading Tracker</title>
+<style>
+:root{--bg:#070b16;--panel:#101a2d;--panel2:#14223a;--line:#263b5d;--gold:#f5c85b;--blue:#72baff;--muted:#a9b8d0;--white:#f3f6fc;--green:#71d6a2}
+*{box-sizing:border-box}
+body{margin:0;color:var(--white);background:radial-gradient(ellipse at 50% -20%,#203c67 0%,#101a30 35%,#070b16 75%);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.38;background-image:radial-gradient(1px 1px at 8% 15%,#fff 99%,transparent),radial-gradient(1px 1px at 22% 65%,#fff 99%,transparent),radial-gradient(2px 2px at 79% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 91% 72%,#fff 99%,transparent),radial-gradient(1px 1px at 63% 48%,#fff 99%,transparent),radial-gradient(1px 1px at 38% 30%,#fff 99%,transparent);background-size:420px 330px}
+header,main,footer{width:min(100% - 32px,980px);margin:auto;position:relative}
+header{padding:48px 0 24px;text-align:center}
+.eyebrow{letter-spacing:.28em;color:var(--gold);font-size:.72rem;font-weight:800}
+h1{font-size:clamp(2.2rem,7vw,4.7rem);line-height:1.02;letter-spacing:.055em;margin:12px 0;color:#fff;text-shadow:0 0 24px #5b9bd766}
+.sub{color:var(--muted);max-width:620px;margin:0 auto}
+.rule{height:2px;width:100px;margin:22px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.panel{background:linear-gradient(145deg,#14223aee,#0d1729f2);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px #0005}
+.dashboard{padding:22px;margin:10px 0 22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#091323;border:1px solid #203451;border-radius:13px;padding:14px;text-align:center}
+.stat strong{display:block;font-size:2rem;color:var(--gold);line-height:1.2}
+.stat span{font-size:.78rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.progress-head{display:flex;justify-content:space-between;gap:12px;margin:20px 0 8px;font-weight:700}
+.track{height:12px;background:#050b16;border:1px solid #2b4265;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#4c9ce8,var(--gold));transition:width .25s}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 0}
+button,select,input{font:inherit}
+button,.filter{border:1px solid #385477;background:#172944;color:var(--white);border-radius:10px;padding:10px 14px;cursor:pointer}
+button:hover,.filter:hover{border-color:var(--gold);background:#203653}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button.reset{color:#ffc3b8;border-color:#714b4d;background:#281b25}
+.search{flex:1;min-width:190px;border:1px solid #385477;border-radius:10px;background:#091323;color:white;padding:10px 13px}
+.section{margin:18px 0;overflow:hidden}
+.section-title{padding:17px 20px;background:linear-gradient(90deg,#1b3150,#12213a);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.section-title h2{font-size:1.06rem;margin:0;letter-spacing:.04em}
+.section-title small{color:var(--muted);white-space:nowrap}
+.book{display:flex;align-items:center;gap:13px;padding:13px 18px;border-bottom:1px solid #1b2b43}
+.book:last-child{border-bottom:0}
+.book:hover{background:#17264088}
+.book input{appearance:none;width:21px;height:21px;flex:0 0 21px;border:1.5px solid #66809f;border-radius:6px;background:#081323;cursor:pointer;display:grid;place-content:center}
+.book input:checked{background:var(--green);border-color:var(--green)}
+.book input:checked:after{content:"✓";color:#071526;font-weight:900}
+.book label{cursor:pointer;flex:1}
+.book .type{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);border:1px solid #35567b;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.book.done label{text-decoration:line-through;color:#8495ad}
+.book.done .type{opacity:.55}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+footer{padding:22px 0 40px;text-align:center;color:#8294af;font-size:.8rem}
+@media(max-width:560px){header{padding-top:34px}.dashboard{padding:16px}.stat strong{font-size:1.6rem}.book{padding:12px}.section-title{padding:15px}.section-title small{font-size:.7rem}.book .type{font-size:.58rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">A PERSONAL READING ARCHIVE</div>
+  <h1>GALACTIC<br>LIBRARY</h1>
+  <div class="rule"></div>
+  <p class="sub">A Star Wars novelization and essential-books reading journey, from the prequel era to the stories beyond the Skywalker Saga.</p>
+</header>
+<main>
+  <section class="panel dashboard" aria-label="Reading progress">
+    <div class="stats">
+      <div class="stat"><strong id="completed">0</strong><span>Completed</span></div>
+      <div class="stat"><strong id="remaining">20</strong><span>Remaining</span></div>
+      <div class="stat"><strong id="percent">0%</strong><span>Complete</span></div>
+    </div>
+    <div class="progress-head"><span>Mission progress</span><span id="progressText">0 / 20 books</span></div>
+    <div class="track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="progressTrack"><div class="fill" id="progressFill"></div></div>
+    <div class="controls">
+      <input class="search" id="search" type="search" placeholder="Search your library…" aria-label="Search books">
+      <button class="filter" data-filter="all">All books</button>
+      <button class="filter" data-filter="todo">To read</button>
+      <button class="filter" data-filter="done">Completed</button>
+      <button class="reset" id="reset">Reset progress</button>
+    </div>
+  </section>
+  <div id="library"></div>
+</main>
+<footer>THE FORCE IS STRONG WITH THIS READING LIST · Progress is saved in this browser on this device.</footer>
+<script>
+const sections = [
+ {title:"01 · THE PREQUEL ERA",books:[
+  ["Episode I – The Phantom Menace (Novelization)","Novelization"],
+  ["Master & Apprentice","Essential novel"],
+  ["Episode II – Attack of the Clones (Novelization)","Novelization"],
+  ["Brotherhood","Essential novel"],
+  ["Episode III – Revenge of the Sith (Novelization)","Novelization"]]},
+ {title:"02 · THE RISE OF THE EMPIRE",books:[
+  ["Thrawn","Essential novel"],
+  ["Catalyst: A Rogue One Novel","Essential novel"]]},
+ {title:"03 · THE ORIGINAL TRILOGY",books:[
+  ["Episode IV – A New Hope (Novelization)","Novelization"],
+  ["Episode V – The Empire Strikes Back (Novelization)","Novelization"],
+  ["Episode VI – Return of the Jedi (Novelization)","Novelization"]]},
+ {title:"04 · AFTER THE EMPIRE",books:[
+  ["Aftermath","Aftermath trilogy · 1"],
+  ["Aftermath: Life Debt","Aftermath trilogy · 2"],
+  ["Aftermath: Empire's End","Aftermath trilogy · 3"],
+  ["Shadow of the Sith","Essential novel"],
+  ["Bloodline","Essential novel"]]},
+ {title:"05 · THE SEQUEL TRILOGY",books:[
+  ["Episode VII – The Force Awakens (Novelization)","Novelization"],
+  ["Episode VIII – The Last Jedi (Novelization)","Novelization"],
+  ["Resistance Reborn","Essential novel"],
+  ["Episode IX – The Rise of Skywalker (Novelization)","Novelization"]]},
+ {title:"06 · AFTER THE SKYWALKER SAGA",books:[
+  ["The Last Order","Post-Skywalker novel"]]}
+];
+const all = sections.flatMap(s=>s.books.map(b=>b[0]));
+const storageKey = "galactic-library-progress-v1";
+let completed = new Set();
+try { completed = new Set(JSON.parse(localStorage.getItem(storageKey)||"[]").filter(x=>all.includes(x))); } catch(e) {}
+let filter = "all";
+const library = document.getElementById("library");
+function save(){try{localStorage.setItem(storageKey,JSON.stringify([...completed]));}catch(e){}}
+function updateStats(){
+ const n=completed.size,p=Math.round(n/all.length*100);
+ document.getElementById("completed").textContent=n;
+ document.getElementById("remaining").textContent=all.length-n;
+ document.getElementById("percent").textContent=p+"%";
+ document.getElementById("progressText").textContent=n+" / "+all.length+" books";
+ document.getElementById("progressFill").style.width=p+"%";
+ const bar=document.getElementById("progressTrack");bar.setAttribute("aria-valuenow",n);bar.setAttribute("aria-valuemax",all.length);
+}
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ library.innerHTML="";
+ let shown=0;
+ sections.forEach((section,si)=>{
+  const visible=section.books.filter(([name])=>(!q||name.toLowerCase().includes(q))&&(filter==="all"||(filter==="done"&&completed.has(name))||(filter==="todo"&&!completed.has(name))));
+  if(!visible.length)return;
+  shown+=visible.length;
+  const wrap=document.createElement("section");wrap.className="panel section";
+  const head=document.createElement("div");head.className="section-title";
+  const title=document.createElement("h2");title.textContent=section.title;
+  const count=document.createElement("small");const finished=section.books.filter(b=>completed.has(b[0])).length;count.textContent=finished+" / "+section.books.length+" complete";
+  head.append(title,count);wrap.append(head);
+  visible.forEach(([name,type])=>{
+   const row=document.createElement("div");row.className="book"+(completed.has(name)?" done":"");
+   const input=document.createElement("input");input.type="checkbox";input.checked=completed.has(name);input.id="book-"+all.indexOf(name);input.setAttribute("aria-label","Mark "+name+" as completed");
+   input.addEventListener("change",()=>{if(input.checked)completed.add(name);else completed.delete(name);save();render();updateStats();});
+   const label=document.createElement("label");label.htmlFor=input.id;label.textContent=name;
+   const badge=document.createElement("span");badge.className="type";badge.textContent=type;
+   row.append(input,label,badge);wrap.append(row);
+  });
+  library.append(wrap);
+ });
+ if(!shown){const empty=document.createElement("div");empty.className="panel empty";empty.textContent="No books match that search or filter.";library.append(empty);}
+}
+document.getElementById("search").addEventListener("input",render);
+document.querySelectorAll("[data-filter]").forEach(btn=>btn.addEventListener("click",()=>{filter=btn.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.style.borderColor=b===btn?"var(--gold)":"");render();}));
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Reset all reading progress? This cannot be undone.")){completed.clear();save();render();updateStats();}});
+render();updateStats();
+</script>
+</body>
+</html>
